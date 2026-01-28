@@ -337,6 +337,10 @@
         const submitBtn = document.getElementById('submitBtn');
         const loadingText = document.getElementById('loadingText');
 
+        // تحميل الصورة مسبقاً (Preload) عشان السرعة
+        const ticketImg = new Image();
+        ticketImg.src = 'ticket.png';
+
         // دالة منع العربي للاسم
         function validateEnglish(input) {
             const regex = /[^a-zA-Z\s]/g;
@@ -428,80 +432,82 @@
         function generateTicket(name, rowNumber) {
             const canvas = document.getElementById('ticketCanvas');
             const ctx = canvas.getContext('2d');
-            const img = new Image();
 
-            img.src = 'ticket.png';
+            // الصورة محملة مسبقاً في ticketImg
+            // نتأكد بس إنها حملت (غالباً هتكون حملت عقبال ما اليوزر يملأ الفورم)
+            if (!ticketImg.complete) {
+                alert("ثواني الصورة لسه بتحمل.. جرب تاني كمان 5 ثواني");
+                return;
+            }
 
-            img.onload = function () {
-                canvas.width = img.width;
-                canvas.height = img.height;
+            canvas.width = ticketImg.width;
+            canvas.height = ticketImg.height;
 
-                ctx.drawImage(img, 0, 0);
+            ctx.drawImage(ticketImg, 0, 0);
 
-                // --- إعدادات الخط للاسم ---
-                // حجم الخط 160 بيكسل
-                ctx.font = 'bold 160px "Courier New", monospace';
-                ctx.fillStyle = '#000000'; // لون أسود
-                ctx.textAlign = 'left'; // بداية الاسم مع بداية الخانة
+            // --- إعدادات الخط للاسم ---
+            // حجم الخط 160 بيكسل
+            ctx.font = 'bold 160px "Courier New", monospace';
+            ctx.fillStyle = '#000000'; // لون أسود
+            ctx.textAlign = 'left'; // بداية الاسم مع بداية الخانة
 
-                // --- رسم الاسم (بالطول) ---
-                ctx.save();
-                // الإحداثيات: 5900 يمين، 250 فوق (بداية خانة NAME - تم التعديل)
-                ctx.translate(5900, 250);
-                ctx.rotate(Math.PI / 2); // تدوير 90 درجة
-                ctx.fillText(name, 0, 0);
-                ctx.restore();
+            // --- رسم الاسم (بالطول) ---
+            ctx.save();
+            // الإحداثيات: 5900 يمين، 250 فوق (بداية خانة NAME - تم التعديل)
+            ctx.translate(5900, 250);
+            ctx.rotate(Math.PI / 2); // تدوير 90 درجة
+            ctx.fillText(name, 0, 0);
+            ctx.restore();
 
-                // --- رسم الـ ID ---
-                let ticketID = "#" + rowNumber.toString().padStart(3, '0');
+            // --- رسم الـ ID ---
+            let ticketID = "#" + rowNumber.toString().padStart(3, '0');
 
-                ctx.font = 'bold 120px "Courier New", monospace';
-                ctx.fillStyle = '#333333';
-                ctx.textAlign = 'center'; // للتأكيد ان الـ ID يفضل في النص
+            ctx.font = 'bold 120px "Courier New", monospace';
+            ctx.fillStyle = '#333333';
+            ctx.textAlign = 'center'; // للتأكيد ان الـ ID يفضل في النص
 
-                ctx.save();
-                // الإحداثيات: 5900 يمين، 1750 تحت (مكان كلمة ID)
-                ctx.translate(5900, 1750);
-                ctx.rotate(Math.PI / 2);
-                ctx.fillText(ticketID, 0, 0);
-                ctx.restore();
+            ctx.save();
+            // الإحداثيات: 5900 يمين، 1750 تحت (مكان كلمة ID)
+            ctx.translate(5900, 1750);
+            ctx.rotate(Math.PI / 2);
+            ctx.fillText(ticketID, 0, 0);
+            ctx.restore();
 
-                // عرض النتيجة
-                // عرض النتيجة
-                try {
-                    const finalDataUrl = canvas.toDataURL('image/png');
-                    document.getElementById('finalImage').src = finalDataUrl;
-                    document.getElementById('downloadLink').href = finalDataUrl;
+            // عرض النتيجة
+            // عرض النتيجة
+            try {
+                const finalDataUrl = canvas.toDataURL('image/png');
+                document.getElementById('finalImage').src = finalDataUrl;
+                document.getElementById('downloadLink').href = finalDataUrl;
 
-                    // الوضع الطبيعي: إظهار الصورة وإخفاء الكانفاس
-                    document.getElementById('finalImage').style.display = 'block';
-                    document.getElementById('ticketCanvas').style.display = 'none';
+                // الوضع الطبيعي: إظهار الصورة وإخفاء الكانفاس
+                document.getElementById('finalImage').style.display = 'block';
+                document.getElementById('ticketCanvas').style.display = 'none';
 
-                } catch (e) {
-                    console.warn("Canvas Taint Error detected. Switching to fallback mode.", e);
+            } catch (e) {
+                console.warn("Canvas Taint Error detected. Switching to fallback mode.", e);
 
-                    // وضع الطوارئ: إظهار الكانفاس مباشرة لأن الصورة "tainted"
-                    document.getElementById('finalImage').style.display = 'none';
-                    const canvasEl = document.getElementById('ticketCanvas');
-                    canvasEl.style.display = 'block';
+                // وضع الطوارئ: إظهار الكانفاس مباشرة لأن الصورة "tainted"
+                document.getElementById('finalImage').style.display = 'none';
+                const canvasEl = document.getElementById('ticketCanvas');
+                canvasEl.style.display = 'block';
 
-                    // تعديل زر التحميل (طلب المستخدم: "حمل" مع تنبيه بسيط)
-                    const downloadBtn = document.getElementById('downloadLink');
-                    downloadBtn.removeAttribute('download');
-                    downloadBtn.href = "#";
-                    downloadBtn.innerHTML = "تحميل التذكرة 📥"; // النص العادي
+                // تعديل زر التحميل (طلب المستخدم: "حمل" مع تنبيه بسيط)
+                const downloadBtn = document.getElementById('downloadLink');
+                downloadBtn.removeAttribute('download');
+                downloadBtn.href = "#";
+                downloadBtn.innerHTML = "تحميل التذكرة 📥"; // النص العادي
 
-                    downloadBtn.onclick = (event) => {
-                        event.preventDefault();
-                        alert("لتحميل التذكرة: اضغط كليك يمين (أو ضغطة مطولة) على الصورة واختر 'Save Image' / 'حفظ الصورة'.");
-                    };
-                }
+                downloadBtn.onclick = (event) => {
+                    event.preventDefault();
+                    alert("لتحميل التذكرة: اضغط كليك يمين (أو ضغطة مطولة) على الصورة واختر 'Save Image' / 'حفظ الصورة'.");
+                };
+            }
 
-                formContainer.style.display = 'none';
-                resultArea.style.display = 'block';
+            formContainer.style.display = 'none';
+            resultArea.style.display = 'block';
 
-                // تشغيل Confetti (اختياري لو حابب تضيف مكتبة)
-            };
+            // تشغيل Confetti (اختياري لو حابب تضيف مكتبة)
         }
     </script>
 </body>
