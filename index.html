@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجميعة شباب | حجز التذاكر</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #dbeafe 100%);
+            /* خلفية فاتحة بتدرج أزرق ناعم */
+            color: #333;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* دوائر ضبابية في الخلفية للديكور */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: #3b82f6;
+            filter: blur(150px);
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: -50px;
+            width: 250px;
+            height: 250px;
+            background: #60a5fa;
+            filter: blur(140px);
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            /* Glassmorphism shadow */
+            text-align: center;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            position: relative;
+        }
+
+        .logo-img {
+            width: 100px;
+            height: auto;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        h1 {
+            color: #1e3a8a;
+            /* أزرق غامق */
+            margin-bottom: 5px;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #64748b;
+            /* رمادي مزرق */
+            margin-bottom: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            color: #1e293b;
+            font-family: 'Cairo', sans-serif;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        .row-inputs {
+            display: flex;
+            gap: 15px;
+        }
+
+        .row-inputs .form-group {
+            flex: 1;
+        }
+
+        .btn-submit {
+            background: #2563eb;
+            /* أزرق صريح */
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-submit:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-submit:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #result-area {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .ticket-preview {
+            max-width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 30px;
+            background: #ffffff;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.2s;
+            border: 2px solid #eff6ff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .download-btn:hover {
+            background: #eff6ff;
+            border-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .invite-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+            text-decoration: none;
+        }
+
+        .invite-btn:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 12px;
+            display: none;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* تحسينات الموبايل */
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="form-container">
+        <img src="logo.png" alt="Tagm3a Logo" class="logo-img">
+        <h1>حجز تذاكر تجميعة شباب</h1>
+        <p class="subtitle">AI x Spanish x Fun Day</p>
+
+        <form id="ticketForm">
+            <!-- الاسم مقسوم -->
+            <div class="row-inputs">
+                <div class="form-group">
+                    <label>الاسم الأول (English)</label>
+                    <input type="text" id="firstName" required placeholder="Ahmed" oninput="validateEnglish(this)">
+                    <span class="error-msg">حروف إنجليزية فقط</span>
+                </div>
+                <div class="form-group">
+                    <label>الاسم الأخير (English)</label>
+                    <input type="text" id="lastName" required placeholder="Ali" oninput="validateEnglish(this)">
+                    <span class="error-msg">حروف إنجليزية فقط</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>رقم الواتساب</label>
+                <!-- نمط مصري صارم: يبدأ بـ 010/011/012/015 وبعده 8 أرقام -->
+                <input type="tel" id="phoneNumber" name="Phone" required placeholder="01xxxxxxxxx" maxlength="11"
+                    oninput="validatePhone(this)">
+                <span class="error-msg">رقم غير صحيح! لازم يبدأ بـ 010, 011, 012, أو 015 ويكون 11 رقم.</span>
+            </div>
+
+            <div class="row-inputs">
+                <div class="form-group">
+                    <label>السن</label>
+                    <input type="number" name="Age" required placeholder="20">
+                </div>
+                <div class="form-group">
+                    <label>عرفتنا منين؟</label>
+                    <select name="Source">
+                        <option value="Facebook">فيسبوك</option>
+                        <option value="Friend">صديق</option>
+                        <option value="Whatsapp">واتساب</option>
+                        <option value="Other">أخرى</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- حقل مخفي لدمج الاسم -->
+            <input type="hidden" name="Name" id="fullName">
+
+            <button type="submit" class="btn-submit" id="submitBtn">تأكيد الحجز 🚀</button>
+            <p id="loadingText" style="display:none; color:#3b82f6; margin-top:15px; font-weight:bold;">جاري تسجيل
+                بياناتك وتجهيز التذكرة...</p>
+        </form>
+    </div>
+
+    <div id="result-area">
+        <h2 style="color: #00e5ff;">مبروك! تذكرتك جاهزة 🎉</h2>
+        <p style="color: #ccc; margin-bottom: 20px;">خد سكرين شوت أو حملها فوراً</p>
+
+        <img id="finalImage" class="ticket-preview" alt="تذكرتك">
+        <canvas id="ticketCanvas" class="ticket-preview"></canvas>
+        <br>
+        <a id="downloadLink" class="download-btn" download="Tagm3a_Ticket.png">تحميل التذكرة (HD) 📥</a>
+        <br>
+        <button class="invite-btn" onclick="shareInvite()">ادعو صاحبك للحدث 📢</button>
+        <br>
+        <button class="btn-submit" onclick="location.reload()"
+            style="background: #64748b; margin-top: 15px; width: auto; padding: 10px 30px;">حجز تذكرة تانية 🔄</button>
+    </div>
+
+    <script>
+        // رابط الشيت بتاعك
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyANL8yJWBTrMdEHoJ38wpkiNEZ9CKbkERu_unWqzDL-HDJoj_K6UxMxrh2BItfTXQA/exec';
+
+        const form = document.forms['ticketForm'];
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput = document.getElementById('lastName');
+        const fullNameInput = document.getElementById('fullName');
+        const resultArea = document.getElementById('result-area');
+        const formContainer = document.getElementById('form-container');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingText = document.getElementById('loadingText');
+
+        // دالة منع العربي للاسم
+        function validateEnglish(input) {
+            const regex = /[^a-zA-Z\s]/g;
+            if (regex.test(input.value)) {
+                input.value = input.value.replace(regex, '');
+                input.parentElement.querySelector('.error-msg').style.display = 'block';
+            } else {
+                input.parentElement.querySelector('.error-msg').style.display = 'none';
+            }
+        }
+
+        // دالة التحقق من رقم الهاتف المصري
+        function validatePhone(input) {
+            const regex = /^(010|011|012|015)\d{8}$/;
+            const errorMsg = input.parentElement.querySelector('.error-msg');
+
+            // عشان نسمح بالكتابة، بنشيك الأول لو هو بيكتب أرقام بس
+            input.value = input.value.replace(/[^0-9]/g, '');
+
+            // التحقق النهائي (لما يوصل 11 رقم)
+            if (input.value.length === 11) {
+                if (regex.test(input.value)) {
+                    errorMsg.style.display = 'none';
+                    input.setCustomValidity(""); // صالح
+                } else {
+                    errorMsg.style.display = 'block';
+                    input.setCustomValidity("Invalid"); // غير صالح
+                }
+            } else {
+                // طول ما هو بيكتب ولسه موصلش 11، نعتبره "لسه بيكتب" بس ممكن نظهر ايرور لو عدى 11
+                if (input.value.length > 11) {
+                    errorMsg.style.display = 'block';
+                } else {
+                    errorMsg.style.display = 'none';
+                }
+            }
+        }
+
+        // دالة المشاركة
+        function shareInvite() {
+            const text = "يا صاحبي، أنا حجزت تذكرتي في يوم 'تجميعة شباب'! 🚀\nيوم كله AI و Spanish ومسابقات.\nتعالى احجز مكانك من هنا: " + window.location.href;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'دعوة لحضور تجميعة شباب',
+                    text: text,
+                    url: window.location.href
+                }).catch(console.error);
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('تم نسخ الدعوة! ابعتها لصحابك دلوقتي 🫡');
+                });
+            }
+        }
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            // دمج الاسم وتحويله لكابيتال
+            let fullEnglishName = (firstNameInput.value + " " + lastNameInput.value).toUpperCase();
+            fullNameInput.value = fullEnglishName;
+
+            submitBtn.disabled = true;
+            loadingText.style.display = 'block';
+
+            // إرسال البيانات للشيت
+            fetch(scriptURL, { method: 'POST', body: new FormData(form) })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.result === 'success') {
+                        generateTicket(fullEnglishName, data.row);
+                    } else {
+                        alert('حصل مشكلة في السيرفر، جرب تاني!');
+                        resetForm();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error!', error.message);
+                    alert('تأكد من الانترنت!');
+                    resetForm();
+                });
+        });
+
+        function resetForm() {
+            submitBtn.disabled = false;
+            loadingText.style.display = 'none';
+        }
+
+        function generateTicket(name, rowNumber) {
+            const canvas = document.getElementById('ticketCanvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+
+            img.src = 'ticket.png';
+
+            img.onload = function () {
+                canvas.width = img.width;
+                canvas.height = img.height;
+
+                ctx.drawImage(img, 0, 0);
+
+                // --- إعدادات الخط للاسم ---
+                // حجم الخط 160 بيكسل
+                ctx.font = 'bold 160px "Courier New", monospace';
+                ctx.fillStyle = '#000000'; // لون أسود
+                ctx.textAlign = 'left'; // بداية الاسم مع بداية الخانة
+
+                // --- رسم الاسم (بالطول) ---
+                ctx.save();
+                // الإحداثيات: 5900 يمين، 250 فوق (بداية خانة NAME - تم التعديل)
+                ctx.translate(5900, 250);
+                ctx.rotate(Math.PI / 2); // تدوير 90 درجة
+                ctx.fillText(name, 0, 0);
+                ctx.restore();
+
+                // --- رسم الـ ID ---
+                let ticketID = "#" + rowNumber.toString().padStart(3, '0');
+
+                ctx.font = 'bold 120px "Courier New", monospace';
+                ctx.fillStyle = '#333333';
+                ctx.textAlign = 'center'; // للتأكيد ان الـ ID يفضل في النص
+
+                ctx.save();
+                // الإحداثيات: 5900 يمين، 1750 تحت (مكان كلمة ID)
+                ctx.translate(5900, 1750);
+                ctx.rotate(Math.PI / 2);
+                ctx.fillText(ticketID, 0, 0);
+                ctx.restore();
+
+                // عرض النتيجة
+                // عرض النتيجة
+                try {
+                    const finalDataUrl = canvas.toDataURL('image/png');
+                    document.getElementById('finalImage').src = finalDataUrl;
+                    document.getElementById('downloadLink').href = finalDataUrl;
+
+                    // الوضع الطبيعي: إظهار الصورة وإخفاء الكانفاس
+                    document.getElementById('finalImage').style.display = 'block';
+                    document.getElementById('ticketCanvas').style.display = 'none';
+
+                } catch (e) {
+                    console.warn("Canvas Taint Error detected. Switching to fallback mode.", e);
+
+                    // وضع الطوارئ: إظهار الكانفاس مباشرة لأن الصورة "tainted"
+                    document.getElementById('finalImage').style.display = 'none';
+                    const canvasEl = document.getElementById('ticketCanvas');
+                    canvasEl.style.display = 'block';
+
+                    // تعديل زر التحميل (طلب المستخدم: "حمل" مع تنبيه بسيط)
+                    const downloadBtn = document.getElementById('downloadLink');
+                    downloadBtn.removeAttribute('download');
+                    downloadBtn.href = "#";
+                    downloadBtn.innerHTML = "تحميل التذكرة 📥"; // النص العادي
+
+                    downloadBtn.onclick = (event) => {
+                        event.preventDefault();
+                        alert("لتحميل التذكرة: اضغط كليك يمين (أو ضغطة مطولة) على الصورة واختر 'Save Image' / 'حفظ الصورة'.");
+                    };
+                }
+
+                formContainer.style.display = 'none';
+                resultArea.style.display = 'block';
+
+                // تشغيل Confetti (اختياري لو حابب تضيف مكتبة)
+            };
+        }
+    </script>
+</body>
+
+</html>
